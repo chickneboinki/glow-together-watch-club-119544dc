@@ -1,0 +1,107 @@
+[
+  {
+    "capability": "code",
+    "source": "GitHub TanStack app",
+    "outcome": "import",
+    "status": "implemented",
+    "next_action": "Imported source; home, auth and live pages returned HTTP 200. Manual review of remaining screens is pending."
+  },
+  {
+    "capability": "schema",
+    "source": "Eight application tables and RLS",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Eight tables exist with RLS and authenticated read grants; migrations and policy inspection succeeded."
+  },
+  {
+    "capability": "records",
+    "source": "No exports bundled",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply per-table CSV or JSON exports"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No user export bundled",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply original user IDs and emails; verify first-login email ownership and new password"
+  },
+  {
+    "capability": "authorization",
+    "source": "Owner policies and protected roles",
+    "outcome": "migrate",
+    "status": "implemented",
+    "next_action": "Owner/host/member policies preserved and inspected. Cross-user sign-in verification requires accounts."
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Bundled public assets",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "Bundled site assets, favicon and relay runtime copied from source; manual asset review remains."
+  },
+  {
+    "capability": "external providers",
+    "source": "TMDB and existing playback sources",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "TMDB returned 20 titles; sports endpoint returned events without a provider error. Existing playback providers and mood search need manual checks."
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Sports feed and media transports",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "Original endpoint paths preserved; sports feed returned HTTP 200; native media rejected unauthenticated access with HTTP 401."
+  },
+  {
+    "capability": "callbacks",
+    "source": "Google and email auth",
+    "outcome": "migrate",
+    "status": "implemented",
+    "next_action": "Email auto-confirm and Google configured. Real email signup and Google consent flow await manual verification."
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "No schedule declarations detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "secrets",
+    "source": "TMDB_API_KEY and managed keys",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "TMDB_API_KEY and ADMIN_PASSKEY saved securely; dedicated MEDIA_GRANT_SECRET generated."
+  },
+  {
+    "capability": "cutover",
+    "source": "Not published",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish and review external callers"
+  },
+  {
+    "capability": "verification",
+    "source": "User requests no browser tests or suites",
+    "outcome": "manual",
+    "status": "partial",
+    "next_action": "Compilation logs report build OK; focused account, channel, timer and player regression checks pass. No browser automation or full test suite run; visual playback and real sign-in remain manual."
+  },
+  {
+    "capability": "Live TV",
+    "source": "Public broadcaster/distributor HLS feeds",
+    "outcome": "added",
+    "status": "implemented",
+    "next_action": "Six channels passed direct media-segment checks. Sky News and NASA are disabled until usable native feeds are supplied or verified. Fullscreen, touch gestures and timed pause need manual device checks."
+  }
+]
