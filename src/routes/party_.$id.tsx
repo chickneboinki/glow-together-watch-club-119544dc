@@ -14,6 +14,7 @@ import { fetchAnimeShowLookup, resolveShowEpisode } from "@/lib/anime-lookup";
 import { Button } from "@/components/ui/button";
 import { Volume2 } from "lucide-react";
 import { playPartyVideo } from "@/lib/party-audio";
+import { partyPlaybackIdentity, estimatedPartyClock, canSharePartyClock } from "@/lib/party-sync";
 
 export const Route = createFileRoute("/party_/$id")({
   head: () => ({ meta: [{ title: "Watch Party — BirchOS TV" }, { name: "description", content: "Watch together in sync with live chat on BirchOS TV." }, { property: "og:title", content: "Join my Watch Party — BirchOS TV" }, { property: "og:description", content: "Watch together in sync with live chat on BirchOS TV." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -39,7 +40,7 @@ function Room() {
   const [floaters, setFloaters] = useState<{ k: number; e: string; x: number }[]>([]);
   const [, tick] = useState(0);
   const roomRef = useRef<HTMLDivElement>(null);
-  const refresh = async () => { const { data } = await supabase.from("watch_parties").select("*").eq("id", id).maybeSingle(); if (data) setParty(p => (p && p.state_at === data.state_at && p.playing === data.playing ? p : data)); };
+  const refresh = async () => { const { data } = await supabase.from("watch_parties").select("*").eq("id", id).maybeSingle(); if (data) setParty(data); };
   const chanRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const me = getActiveProfile();
 
@@ -86,11 +87,12 @@ function Room() {
   const audioBlocked = useRef(false);
   const partyRef = useRef<Party | null>(null); partyRef.current = party;
   const [mountKey, setMountKey] = useState(0);
+  const playbackIdentity = party ? partyPlaybackIdentity({ ...party, audio }) : id;
   useEffect(() => { audioBlocked.current = false; setNeedsSound(false); }, [id, mountKey, audio, party?.playing]);
   const [drag, setDrag] = useState<number | null>(null);
-  const startAt = useMemo(() => (party ? partyTime(party) : 0), [mountKey, !!party, party?.playing]);
+  const startAt = useMemo(() => (party ? partyTime(party) : 0), [mountKey, playbackIdentity, !!party, party?.playing]);
   const mountedAt = useRef(0); const readyRef = useRef(false);
-  useEffect(() => { mountedAt.current = Date.now(); readyRef.current = false; }, [mountKey, party?.playing]);
+  useEffect(() => { mountedAt.current = Date.now(); readyRef.current = false; lastSeen.current = { time: -1, at: 0 }; lastSeek.current = 0; }, [mountKey, playbackIdentity, party?.playing]);
   const lastSeen = useRef({ time: -1, at: 0 });
   const lastSeek = useRef(0);
   // Through Birch Relay the player lives in a same-origin frame, so its <video> can be driven
@@ -130,10 +132,10 @@ function Room() {
     }
     try { frameRef.current?.contentWindow?.postMessage(m, "*"); } catch { /* frame gone */ }
   };
-  const applyState = (force = false) => { const p = partyRef.current; if (!p) return; const L = lastSeen.current; const est = L.time >= 0 ? L.time + (Date.now() - L.at) / 1000 : -99; const target = partyTime(p); if (force || Math.abs(est - target) > 2) cmd({ action: "seek", time: target }); cmd({ action: p.playing ? "play" : "pause" }); };
-  useEffect(() => { applyState(true); }, [party?.state_at, party?.playing]);
+  const applyState = (force = false) => { const p = partyRef.current; if (!p) return; const est = estimatedPartyClock(lastSeen.current, p.playing, Date.now()); const target = partyTime(p); if (force || Math.abs(est - target) > 2) cmd({ action: "seek", time: target }); cmd({ action: p.playing ? "play" : "pause" }); };
+  useEffect(() => { applyState(true); }, [party?.state_at, party?.playing, playbackIdentity]);
   const onTime = (time: number) => {
-    const p = partyRef.current; if (!p || !(time > 0)) return;
+    const p = partyRef.current; if (!p || !Number.isFinite(time) || time < 0) return;
     readyRef.current = true;
     const expected = partyTime(p), prev = lastSeen.current;
     lastSeen.current = { time, at: Date.now() };
@@ -144,7 +146,7 @@ function Room() {
       return;
     }
     // Host skipped inside the player itself: share the new spot with everyone.
-    const drift = prev.time >= 0 ? Math.abs(time - (prev.time + (Date.now() - prev.at) / 1000)) : 0;
+    const drift = prev.time >= 0 ? Math.abs(time - estimatedPartyClock(prev, p.playing, Date.now())) : 0;
     if (p.playing && drift > 5 && canSeek) void hostSync(time);
   };
   useEffect(() => {
@@ -162,12 +164,12 @@ function Room() {
       if (p.playing && v.paused && v.readyState > 2) playLocal(v);
     }, 1000);
     // Guests re-check every few seconds even if the player is quiet.
-    const t = setInterval(() => { const p = partyRef.current; if (p && uidRef.current !== p.host_id) { const L = lastSeen.current; const est = L.time >= 0 ? L.time + (p.playing ? (Date.now() - L.at) / 1000 : 0) : -99; if (Math.abs(est - partyTime(p)) > 4) applyState(); } }, 8000);
+    const t = setInterval(() => { const p = partyRef.current; if (p && uidRef.current !== p.host_id) { const est = estimatedPartyClock(lastSeen.current, p.playing, Date.now()); if (Math.abs(est - partyTime(p)) > 4) applyState(); } }, 8000);
     return () => { window.removeEventListener("message", onMsg); clearInterval(t); clearInterval(poll); };
   }, []);
   const uidRef = useRef(""); uidRef.current = uid;
   const hostSync = async (position: number) => {
-    const p = partyRef.current; if (!p) return;
+    const p = partyRef.current; if (!p || !canSharePartyClock(uidRef.current === p.host_id, mountedAt.current, Date.now(), position)) return;
     const next = { position, state_at: new Date().toISOString() };
     setParty({ ...p, ...next });
     await supabase.from("watch_parties").update(next).eq("id", p.id);
@@ -250,7 +252,7 @@ function Room() {
       <div className={`grid gap-4 ${chatOpen ? "lg:grid-cols-[1fr_340px]" : ""}`}>
         <div className="min-w-0">
           <div className="relative">
-            {party.playing ? (playerSrc ? <StreamPlayer key={`${party.id}:${mountKey}:${audio}`} frameRef={frameRef} src={playerSrc} title={`${party.title} watch party`} />
+            {party.playing ? (playerSrc ? <StreamPlayer key={`${playbackIdentity}:${mountKey}`} frameRef={frameRef} src={playerSrc} title={`${party.title} watch party`} />
               : <div role="status" className="aspect-video grid place-content-center gap-3 text-center bg-muted rounded-lg"><p>{partyDub.isFetching ? "Loading dubbed episode…" : "Dub stream did not load"}</p><Button variant="outline" onClick={() => { void partyDub.refetch(); }}>Retry Dub</Button></div>)
             : <div className="relative w-full aspect-video rounded-lg overflow-hidden ring-1 ring-border bg-muted">
               {d?.backdrop_path && <img src={img(d.backdrop_path, "w1280")} alt="" className="absolute inset-0 size-full object-cover opacity-30" />}

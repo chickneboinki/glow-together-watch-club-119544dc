@@ -40,3 +40,7 @@ use the editor.
 - Keep real XMLTV parsing and 15-minute source caching in `live-epg.server.ts`, expose bounded public reads through `live-epg.functions.ts`, and share pure timing helpers in `live-epg.ts`; this avoids large browser downloads and fabricated schedules.
 - Render the schedule grid in `components/live/ChannelGuide.tsx` and persist channel favorites only in browser storage after hydration; this keeps public viewing independent of account data.
 - Validate outro and completion timing in `playback-automation.ts` for both WatchView and relay paths; remount episode players and retain a transition cooldown to reject stale completion events.
+- Keep personal streams visit-scoped and separate from the directory; parse bounded playlists in `personal-streams.ts` and require authorized US English confirmation to avoid falsely certifying user sources.
+- Serve bounded anonymous TV reads through `api/public/tv/$resource.ts` using `tv-api.ts`; expose only known public broadcaster metadata, never proxy caller URLs or expose credentials.
+- Keep feed restrictions shared between the guide and public API through `playableChannel`; insecure listings stay visible but cannot be tuned.
+- Reset party player clocks on full media/episode/audio identity changes and use `party-sync.ts` for paused estimates and host cooldowns; this prevents old-episode clocks from overwriting shared state.

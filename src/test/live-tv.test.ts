@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelsInCategory, cleanChannelName, LIVE_CHANNELS, playableChannel, SLEEP_MINUTES, sleepDeadline } from "@/lib/live-tv";
+import { channelsInCategory, cleanChannelName, feedRestriction, LIVE_CHANNELS, playableChannel, SLEEP_MINUTES, sleepDeadline } from "@/lib/live-tv";
 import { currentProgram, nextProgram, minutesRemaining, programProgress, xmltvTime, type GuideProgram } from "@/lib/live-epg";
 
 describe("Live TV rules", () => {
@@ -11,12 +11,14 @@ describe("Live TV rules", () => {
     expect(sleepDeadline(60, 1000)).toBe(3601000);
     expect(sleepDeadline(0, 1000)).toBeNull();
   });
-  it("retains unchecked HTTP and HTTPS playlist feeds for manual playback", () => {
+  it("retains insecure listings honestly but allows playback only for public HTTPS feeds", () => {
     expect(LIVE_CHANNELS.length).toBeGreaterThan(0);
     for (const channel of LIVE_CHANNELS.filter(channel => !channel.unavailableReason)) {
-      expect(["http:", "https:"]).toContain(new URL(channel.url).protocol);
+      expect(new URL(channel.url).protocol).toBe("https:");
     }
     expect(LIVE_CHANNELS.some(channel => channel.unverified && channel.url.startsWith("http://"))).toBe(true);
+    expect(LIVE_CHANNELS.filter(channel => channel.url.startsWith("http://")).every(channel => !playableChannel(channel.id))).toBe(true);
+    expect(feedRestriction("https://127.0.0.1/live.m3u8")).toContain("Blocked");
   });
   it("filters each requested category without losing channels from All", () => {
     expect(channelsInCategory("All")).toHaveLength(LIVE_CHANNELS.length);

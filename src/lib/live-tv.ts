@@ -1,4 +1,5 @@
 import { IMPORTED_CHANNELS } from "./live-tv-imported";
+import { publicStreamUrl } from "./personal-streams";
 
 export const LIVE_CATEGORIES = ["All", "24/7 Anime & Cartoons", "Food & Cooking", "News", "Sports Highlights", "Movies & Series", "Space & Nature", "More Channels"] as const;
 export type LiveCategory = typeof LIVE_CATEGORIES[number];
@@ -206,6 +207,10 @@ const CURATED_CHANNELS: LiveChannel[] = [
 ];
 
 const curatedUrls = new Set(CURATED_CHANNELS.map(channel => channel.url));
+export function feedRestriction(url: string): string | undefined {
+  try { publicStreamUrl(url); return undefined; }
+  catch { return "Blocked: use a public HTTPS broadcaster feed without passwords or raw IP addresses."; }
+}
 export function cleanChannelName(name: string): string {
   // EXTINF attributes may contain commas; take the display name after group-title.
   const label = name.includes('group-title=') ? name.replace(/^.*group-title="[^"]*",/, "") : name;
@@ -214,6 +219,7 @@ export function cleanChannelName(name: string): string {
 export const LIVE_CHANNELS: LiveChannel[] = [...CURATED_CHANNELS, ...IMPORTED_CHANNELS.filter(channel => !curatedUrls.has(channel.url))].map(channel => ({
   ...channel,
   name: cleanChannelName(channel.name),
+  ...(feedRestriction(channel.url) ? { unavailableReason: feedRestriction(channel.url)! } : {}),
   category: /cooking|food|kitchen|chef|recipe|tastemade|bon appetit|hungry/i.test(`${channel.name} ${channel.description}`) ? "Food & Cooking" : channel.category,
 }));
 

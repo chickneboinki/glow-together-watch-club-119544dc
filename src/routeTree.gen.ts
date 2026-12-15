@@ -39,6 +39,7 @@ import { Route as Watch1280115RouteImport } from './routes/watch_.1280115'
 import { Route as ApiPublicSportsFeedRouteImport } from './routes/api/public/sports-feed'
 import { Route as WatchTvIdRouteImport } from './routes/watch_.tv.$id'
 import { Route as AuthenticatedWatchSportsIdRouteImport } from './routes/_authenticated/watch_.sports.$id'
+import { Route as ApiPublicTvResourceRouteImport } from './routes/api/public/tv/$resource'
 import { Route as WatchIdSERouteImport } from './routes/watch_.$id.$s.$e'
 
 const IndexRoute = IndexRouteImport.update({
@@ -191,6 +192,11 @@ const AuthenticatedWatchSportsIdRoute =
     path: '/watch/sports/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicTvResourceRoute = ApiPublicTvResourceRouteImport.update({
+  id: '/api/public/tv/$resource',
+  path: '/api/public/tv/$resource',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchIdSERoute = WatchIdSERouteImport.update({
   id: '/$s/$e',
   path: '/$s/$e',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch/tv/$id': typeof WatchTvIdRoute
   '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
+  '/api/public/tv/$resource': typeof ApiPublicTvResourceRoute
   '/watch/$id/$s/$e': typeof WatchIdSERoute
 }
 export interface FileRoutesByTo {
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch/tv/$id': typeof WatchTvIdRoute
   '/watch/sports/$id': typeof AuthenticatedWatchSportsIdRoute
+  '/api/public/tv/$resource': typeof ApiPublicTvResourceRoute
   '/watch/$id/$s/$e': typeof WatchIdSERoute
 }
 export interface FileRoutesById {
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/api/public/sports-feed': typeof ApiPublicSportsFeedRoute
   '/watch_/tv/$id': typeof WatchTvIdRoute
   '/_authenticated/watch_/sports/$id': typeof AuthenticatedWatchSportsIdRoute
+  '/api/public/tv/$resource': typeof ApiPublicTvResourceRoute
   '/watch_/$id/$s/$e': typeof WatchIdSERoute
 }
 export interface FileRouteTypes {
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
     | '/api/public/sports-feed'
     | '/watch/tv/$id'
     | '/watch/sports/$id'
+    | '/api/public/tv/$resource'
     | '/watch/$id/$s/$e'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/api/public/sports-feed'
     | '/watch/tv/$id'
     | '/watch/sports/$id'
+    | '/api/public/tv/$resource'
     | '/watch/$id/$s/$e'
   id:
     | '__root__'
@@ -392,6 +403,7 @@ export interface FileRouteTypes {
     | '/api/public/sports-feed'
     | '/watch_/tv/$id'
     | '/_authenticated/watch_/sports/$id'
+    | '/api/public/tv/$resource'
     | '/watch_/$id/$s/$e'
   fileRoutesById: FileRoutesById
 }
@@ -424,6 +436,7 @@ export interface RootRouteChildren {
   Watch1280115Route: typeof Watch1280115Route
   ApiPublicSportsFeedRoute: typeof ApiPublicSportsFeedRoute
   WatchTvIdRoute: typeof WatchTvIdRoute
+  ApiPublicTvResourceRoute: typeof ApiPublicTvResourceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -638,6 +651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWatchSportsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/tv/$resource': {
+      id: '/api/public/tv/$resource'
+      path: '/api/public/tv/$resource'
+      fullPath: '/api/public/tv/$resource'
+      preLoaderRoute: typeof ApiPublicTvResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch_/$id/$s/$e': {
       id: '/watch_/$id/$s/$e'
       path: '/$s/$e'
@@ -701,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   Watch1280115Route: Watch1280115Route,
   ApiPublicSportsFeedRoute: ApiPublicSportsFeedRoute,
   WatchTvIdRoute: WatchTvIdRoute,
+  ApiPublicTvResourceRoute: ApiPublicTvResourceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

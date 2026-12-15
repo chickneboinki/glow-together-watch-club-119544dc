@@ -1,4 +1,12 @@
 # Import roadmap
+## Continuation work (one item at a time)
+- [x] Personal stream / M3U input: visit-only, authorized US English sources; import and clear checked in browser
+- [x] Public read-only TV client API: catalog/search, stream metadata, real EPG; bounded reads and search/stream responses checked
+- [x] Live feed cleanup: block 26 insecure feeds; no raw IP feeds found; five sampled broadcaster manifests responded as HLS
+- [x] Watch-party sync: reset episode identity, discard stale clocks, preserve paused timing; focused timing tests passed
+- [ ] Two-viewer watch-party latency and real provider episode transitions: awaiting signed-in viewers and playable source; not claimed verified
+- [ ] Native Android TV / Firestick client: blocked; requires a separate native project
+
 - [x] Import the source, assets, and original service paths
 - [x] Connect all eight Cloud tables and RLS policies
 - [x] Configure email auto-confirm and managed Google sign-in

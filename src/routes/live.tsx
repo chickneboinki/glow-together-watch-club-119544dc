@@ -6,6 +6,8 @@ import { z } from "zod";
 import { Shell } from "@/components/fx/Shell";
 import { CustomPlayer } from "@/components/player";
 import { ChannelGuide, StationLogo } from "@/components/live/ChannelGuide";
+import { PersonalStreams } from "@/components/live/PersonalStreams";
+import type { PersonalStream } from "@/lib/personal-streams";
 import { Button } from "@/components/ui/button";
 import { LIVE_CATEGORIES, LIVE_CHANNELS, channelsInCategory, playableChannel, type LiveChannel } from "@/lib/live-tv";
 import { getLiveGuide } from "@/lib/live-epg.functions";
@@ -58,6 +60,7 @@ function LiveTV() {
   const [visibleCount, setVisibleCount] = useState(60);
   const [preview, setPreview] = useState<{ channelId: string; program: GuideProgram | undefined } | null>(null);
   const [playerOpen, setPlayerOpen] = useState(false);
+  const [personalStream, setPersonalStream] = useState<PersonalStream | null>(null);
   useEffect(() => {
     const time = Date.now(); setNow(time); setWindowStart(Math.floor(time / 1_800_000) * 1_800_000);
     const timer = setInterval(() => setNow(Date.now()), 15_000);
@@ -82,12 +85,13 @@ function LiveTV() {
   const schedules = new Map<string, ChannelSchedule>(knownSchedules);
   for (const result of extras) for (const schedule of result.data?.schedules ?? []) schedules.set(schedule.channelId, schedule);
   const selected = playableChannel(search.channel) ?? playableChannel("bloomberg");
-  const servers = useMemo(() => selected ? [{ id: selected.id, name: selected.name, url: selected.url, type: "hls" as const, priority: 0 }] : [], [selected]);
+  const watching = personalStream ?? selected;
+  const servers = useMemo(() => watching ? [{ id: watching.id, name: watching.name, url: watching.url, type: "hls" as const, priority: 0 }] : [], [watching]);
   const channelNumbers = useMemo(() => new Map(LIVE_CHANNELS.map((channel, index) => [channel.id, index + 1])), []);
   if (!selected) return null;
   const selectedSchedule = schedules.get(selected.id);
-  const airing = currentProgram(selectedSchedule?.programs ?? [], now);
-  const upNext = nextProgram(selectedSchedule?.programs ?? [], now);
+  const airing = personalStream ? undefined : currentProgram(selectedSchedule?.programs ?? [], now);
+  const upNext = personalStream ? undefined : nextProgram(selectedSchedule?.programs ?? [], now);
   const previewChannel = playableChannel(preview?.channelId) ?? selected;
   const previewSchedule = schedules.get(previewChannel.id);
   const shown = preview?.program ?? currentProgram(previewSchedule?.programs ?? [], now);
@@ -101,6 +105,7 @@ function LiveTV() {
   };
   const tune = (channel: LiveChannel) => {
     if (!playableChannel(channel.id)) return;
+    setPersonalStream(null);
     void navigate({ search: previous => ({ ...previous, channel: channel.id }), resetScroll: false });
     setAutoPlay(true); setPlayerOpen(true); setPreview(null); setError("");
   };
@@ -116,6 +121,7 @@ function LiveTV() {
         <span className="text-xs text-muted-foreground">US · English <span className="mx-2">/</span>{LIVE_CHANNELS.length.toLocaleString("en-US")} feeds</span>
         <time className="epg-clock">{now ? guideTime(now) : "—"}</time>
       </header>
+      <PersonalStreams onWatch={stream => { setPersonalStream(stream); setAutoPlay(true); setPlayerOpen(true); setError(""); }} onClear={() => { if (personalStream) { setPersonalStream(null); setPlayerOpen(false); } }} />
       <section className="epg-preview" aria-label="Program preview">
         <div className="epg-artwork">{shown?.image ? <img src={shown.image} alt={shown.title} onError={event => { event.currentTarget.hidden = true; }} /> : <StationLogo channel={previewChannel} logo={previewSchedule?.logo} large />}</div>
         <div className="epg-preview-copy">
@@ -129,8 +135,8 @@ function LiveTV() {
         </div>
       </section>
       {playerOpen && <section className="epg-player-section" aria-label="Now watching">
-        <div className="epg-player"><CustomPlayer title={`${selected.name}${airing ? ` · ${airing.title}` : ""}`} servers={servers} storageKey="birchos-live-tv" live ambientGlow autoPlay={autoPlay} maxRetries={1} onPlaybackError={() => setError(`${selected.name}'s stream is unavailable or restricted in your region. Try another channel.`)} />{error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}</div>
-        <div className="epg-player-info"><div className="flex items-center justify-between gap-3"><span className="live-on-air"><span className="live-dot" />NOW WATCHING</span><Button variant="ghost" size="icon" title="Close player" aria-label="Close player" onClick={() => { setPlayerOpen(false); setAutoPlay(false); }}><X /></Button></div><h3 className="mt-3 font-display text-xl font-bold">{airing?.title ?? selected.name}</h3><p className="mt-2 text-sm text-muted-foreground">{airing?.subtitle || selected.name}</p>{airing && <p className="mt-3 flex items-center gap-2 text-sm text-primary"><Clock className="size-4" />{minutesRemaining(airing, now)}m remaining</p>}<p className="mt-5 text-sm text-muted-foreground">{upNext ? `Next: ${upNext.title} at ${guideTime(upNext.start)}` : "Next program unavailable"}</p><Button variant="ghost" className="mt-5" onClick={() => { const next = LIVE_CHANNELS[(LIVE_CHANNELS.findIndex(channel => channel.id === selected.id) + 1) % LIVE_CHANNELS.length]; if (next) tune(next); }}>Next channel<ArrowRight /></Button></div>
+        <div className="epg-player"><CustomPlayer key={watching?.url} title={`${watching?.name}${airing ? ` · ${airing.title}` : ""}`} servers={servers} storageKey="birchos-live-tv" live ambientGlow autoPlay={autoPlay} maxRetries={1} onPlaybackError={() => setError(`${watching?.name}'s stream is unavailable or restricted in your region. Try another channel.`)} />{error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}</div>
+        <div className="epg-player-info"><div className="flex items-center justify-between gap-3"><span className="live-on-air"><span className="live-dot" />NOW WATCHING</span><Button variant="ghost" size="icon" title="Close player" aria-label="Close player" onClick={() => { setPlayerOpen(false); setAutoPlay(false); }}><X /></Button></div><h3 className="mt-3 font-display text-xl font-bold">{airing?.title ?? watching?.name}</h3><p className="mt-2 text-sm text-muted-foreground">{airing?.subtitle || watching?.name}</p>{airing && <p className="mt-3 flex items-center gap-2 text-sm text-primary"><Clock className="size-4" />{minutesRemaining(airing, now)}m remaining</p>}<p className="mt-5 text-sm text-muted-foreground">{upNext ? `Next: ${upNext.title} at ${guideTime(upNext.start)}` : "Next program unavailable"}</p><Button variant="ghost" className="mt-5" onClick={() => { const eligible = LIVE_CHANNELS.filter(channel => playableChannel(channel.id)); const next = eligible[(eligible.findIndex(channel => channel.id === selected.id) + 1) % eligible.length]; if (next) tune(next); }}>Next channel<ArrowRight /></Button></div>
       </section>}
       <section aria-label="Channel guide" className="epg-browser">
         <div className="epg-browser-heading"><h2 className="font-display text-lg font-bold">TV guide <span className="live-count">{channels.length}</span></h2><label className="live-search"><Search className="size-4" /><input aria-label="Search channels and programs" placeholder="Search channels or shows…" value={search.q ?? ""} onChange={event => void navigate({ search: previous => ({ ...previous, q: event.target.value || undefined }), replace: true, resetScroll: false })} /></label></div>
@@ -143,7 +149,7 @@ function LiveTV() {
           </div>
         </div>
       </section>
-      <footer className="epg-footer"><p>Schedules: Pluto TV & Samsung TV Plus via <a href="https://www.matthuisman.nz/" target="_blank" rel="noreferrer" className="underline underline-offset-4">public XMLTV guides</a>. Times are local. Schedule coverage varies; unavailable listings are never estimated.</p><p className="mt-2">Channel directory: <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer" className="underline underline-offset-4">iptv-org</a>. Imported feeds remain unverified and may be offline, region-restricted or blocked on secure pages.</p></footer>
+      <footer className="epg-footer"><p>Schedules: Pluto TV & Samsung TV Plus via <a href="https://www.matthuisman.nz/" target="_blank" rel="noreferrer" className="underline underline-offset-4">public XMLTV guides</a>. Times are local. Schedule coverage varies; unavailable listings are never estimated.</p><p className="mt-2">Channel directory: <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noreferrer" className="underline underline-offset-4">iptv-org</a>. Imported feeds remain unverified and may be offline or region-restricted. Insecure feeds are blocked, not silently upgraded or proxied.</p></footer>
     </div>
   </Shell>;
 }

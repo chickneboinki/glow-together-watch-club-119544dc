@@ -52,18 +52,18 @@ export function ChannelGuide({ channels, schedules, now, windowStart, selectedId
           const inWindow = programs.filter(p => p.end > windowStart && p.start < windowEnd);
           return <div key={channel.id} className={cn("epg-row", selectedId === channel.id && "epg-row-selected")} role="row">
             <div className="epg-channel-cell" role="rowheader">
-              <Button variant="ghost" className="epg-channel-button" onClick={() => onSelect(channel, airing)} title={`Watch ${channel.name}`} aria-label={`Watch ${channel.name}`}>
+              <Button variant="ghost" className="epg-channel-button" disabled={Boolean(channel.unavailableReason)} onClick={() => onSelect(channel, airing)} title={channel.unavailableReason ?? `Watch ${channel.name}`} aria-label={`Watch ${channel.name}`}>
                 <StationLogo channel={channel} logo={schedule?.logo} />
-                <span className="epg-channel-text"><strong>{channel.name}</strong><small>{String(channelNumbers.get(channel.id) ?? 0).padStart(3, "0")}{channel.unverified ? " · Unverified" : " · US"}</small></span>
+                <span className="epg-channel-text"><strong>{channel.name}</strong><small>{String(channelNumbers.get(channel.id) ?? 0).padStart(3, "0")}{channel.unavailableReason ? " · Blocked feed" : channel.unverified ? " · Unverified" : " · US"}</small></span>
               </Button>
               <Button variant="ghost" size="icon" className="epg-favorite" aria-label={`${favorites.includes(channel.id) ? "Remove" : "Add"} ${channel.name} ${favorites.includes(channel.id) ? "from" : "to"} favorites`} aria-pressed={favorites.includes(channel.id)} title="Favorite channel" onClick={() => onFavorite(channel.id)}><Heart className={favorites.includes(channel.id) ? "fill-current text-primary" : ""} /></Button>
             </div>
             <div className="epg-programs" role="cell">
-              {inWindow.length === 0 ? <Button variant="ghost" className="epg-no-schedule" onClick={() => onSelect(channel)}><span>Schedule unavailable</span><small>{channel.name} · Watch channel</small></Button> : inWindow.map(program => {
+              {inWindow.length === 0 ? <Button variant="ghost" className="epg-no-schedule" disabled={Boolean(channel.unavailableReason)} onClick={() => onSelect(channel)}><span>{channel.unavailableReason ? "Feed blocked" : "Schedule unavailable"}</span><small>{channel.unavailableReason ?? `${channel.name} · Watch channel`}</small></Button> : inWindow.map(program => {
                 const live = program.start <= now && program.end > now;
                 const left = Math.max(program.start, windowStart);
                 const right = Math.min(program.end, windowEnd);
-                return <Button variant="ghost" key={program.id} className={cn("epg-program", live && "epg-program-live", program.end <= now && "epg-program-past", previewId === program.id && "epg-program-preview")} style={{ left: `${(left - windowStart) / (windowEnd - windowStart) * 100}%`, width: `${(right - left) / (windowEnd - windowStart) * 100}%` }} title={`${program.title} · ${guideTime(program.start)} – ${guideTime(program.end)}`} onMouseEnter={() => onPreview(channel, program)} onFocus={() => onPreview(channel, program)} onClick={() => onSelect(channel, program)}>
+                return <Button variant="ghost" key={program.id} disabled={Boolean(channel.unavailableReason)} className={cn("epg-program", live && "epg-program-live", program.end <= now && "epg-program-past", previewId === program.id && "epg-program-preview")} style={{ left: `${(left - windowStart) / (windowEnd - windowStart) * 100}%`, width: `${(right - left) / (windowEnd - windowStart) * 100}%` }} title={`${program.title} · ${guideTime(program.start)} – ${guideTime(program.end)}`} onMouseEnter={() => onPreview(channel, program)} onFocus={() => onPreview(channel, program)} onClick={() => onSelect(channel, program)}>
                   <strong>{program.title}</strong><small>{live ? `${minutesRemaining(program, now)}m left` : guideTime(program.start)}</small>
                 </Button>;
               })}
