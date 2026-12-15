@@ -5,7 +5,9 @@
 - [x] Live feed cleanup: block 26 insecure feeds; no raw IP feeds found; five sampled broadcaster manifests responded as HLS
 - [x] Watch-party sync: reset episode identity, discard stale clocks, preserve paused timing; focused timing tests passed
 - [ ] Two-viewer watch-party latency and real provider episode transitions: awaiting signed-in viewers and playable source; not claimed verified
-- [ ] Native Android TV / Firestick client: blocked; requires a separate native project
+- [x] Standalone Android TV / Firestick source and GitHub APK workflow: private repository https://github.com/chickneboinki/birchos-firestick; source archive delivered separately, website untouched
+- [ ] Firestick APK compilation: first GitHub Actions run started; successful artifact not yet verified
+- [ ] Firestick connection and physical-device playback: awaiting website publication and a real Firestick check
 
 - [x] Import the source, assets, and original service paths
 - [x] Connect all eight Cloud tables and RLS policies
@@ -45,4 +47,4 @@
 - [ ] Add series automation settings on info pages and Custom Player 1 immersive watch launch
 - [ ] Add directional focus and media-button controls to Custom Player 1
 - [ ] Run focused rules and one browser check
-- [ ] Fully native Firestick APK: blocked because this project cannot add native apps; requires a separate Android TV project and physical Firestick verification
+- [ ] Fully native Firestick APK: separate Android repository prepared above; awaits GitHub build result, website publication and physical Firestick verification

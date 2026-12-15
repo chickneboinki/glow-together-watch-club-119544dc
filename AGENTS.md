@@ -44,3 +44,4 @@ use the editor.
 - Serve bounded anonymous TV reads through `api/public/tv/$resource.ts` using `tv-api.ts`; expose only known public broadcaster metadata, never proxy caller URLs or expose credentials.
 - Keep feed restrictions shared between the guide and public API through `playableChannel`; insecure listings stay visible but cannot be tuned.
 - Reset party player clocks on full media/episode/audio identity changes and use `party-sync.ts` for paused estimates and host cooldowns; this prevents old-episode clocks from overwriting shared state.
+- Keep the native TV client in the separate `chickneboinki/birchos-firestick` repository with its own Android build workflow; this preserves the web-only TanStack runtime and prevents Android dependencies entering the website.
