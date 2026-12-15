@@ -6,7 +6,7 @@
 - [x] Watch-party sync: reset episode identity, discard stale clocks, preserve paused timing; focused timing tests passed
 - [ ] Two-viewer watch-party latency and real provider episode transitions: awaiting signed-in viewers and playable source; not claimed verified
 - [x] Standalone Android TV / Firestick source and GitHub APK workflow: private repository https://github.com/chickneboinki/birchos-firestick; source archive delivered separately, website untouched
-- [ ] Firestick APK compilation: first GitHub Actions run started; successful artifact not yet verified
+- [ ] Firestick APK compilation: first SDK setup failure corrected in GitHub; further verification blocked because GitHub reports the connected account suspended. No successful APK artifact verified.
 - [ ] Firestick connection and physical-device playback: awaiting website publication and a real Firestick check
 
 - [x] Import the source, assets, and original service paths
