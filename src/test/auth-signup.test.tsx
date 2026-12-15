@@ -17,17 +17,17 @@ it('creates an account with a real email and an optional existing username', asy
   if (!Component) throw new Error('Missing auth page');
   render(<Component />);
   fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
-  fireEvent.change(screen.getByPlaceholderText('Username (optional)'), { target: { value: 'Qais' } });
-  fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'viewer@example.com' } });
+  fireEvent.change(screen.getByPlaceholderText('Username'), { target: { value: 'Qais' } });
+  fireEvent.change(screen.getByPlaceholderText('Email (optional)'), { target: { value: 'viewer@example.com' } });
   fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'test-password-123' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
-  await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith({ email: 'viewer@example.com', password: 'test-password-123', options: { emailRedirectTo: window.location.origin, data: { username: 'qais' } } }));
+  await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith({ email: 'qais@users.birchos.app', password: 'test-password-123', options: { data: { username: 'qais', contact_email: 'viewer@example.com' } } }));
 });
 it('signs in with a username', async () => {
   const Component = Route.options.component;
   if (!Component) throw new Error('Missing auth page');
   render(<Component />);
-  fireEvent.change(screen.getByPlaceholderText('Username or email'), { target: { value: 'Qais' } });
+  fireEvent.change(screen.getByPlaceholderText('Username'), { target: { value: 'Qais' } });
   fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'test-password-123' } });
   fireEvent.click(screen.getByRole('button', { name: /^Sign in$/ }));
   await waitFor(() => expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'qais@users.birchos.app', password: 'test-password-123' }));

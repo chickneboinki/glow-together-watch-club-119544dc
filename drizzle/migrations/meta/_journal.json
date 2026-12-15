@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797297576734,
+      "tag": "0000_import_accounts_and_watch_parties",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797297588843,
+      "tag": "0001_support_email_accounts_and_optimize_policies",
+      "breakpoints": true
+    }
+  ]
+}

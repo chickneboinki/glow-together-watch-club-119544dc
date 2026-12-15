@@ -34,7 +34,7 @@ use the editor.
 - Store the Live TV channel and category in validated URL search state; this makes guides shareable and preserves navigation history.
 - Keep Live TV channel search in validated URL state and explicitly label curated feeds with country/language metadata; this keeps the US English-only catalog auditable without trusting playlist membership.
 - Keep Live TV public and restrict its catalog to identifiable free broadcaster/distributor HLS feeds; this avoids paid-channel restreams and third-party unlockers.
-- Collect a real email for new password accounts while preserving legacy username sign-in; this keeps Cloud email authentication usable without breaking older identities.
+- Accounts sign in with username + password only (username maps to a synthetic email; real email is optional metadata, auto-confirm on); the owner wants no email requirement.
 
 - Render bulk Live TV catalogs incrementally and label unchecked playlist entries without claiming live availability; this keeps mobile browsing fast and feed status honest.
 - Keep real XMLTV parsing and 15-minute source caching in `live-epg.server.ts`, expose bounded public reads through `live-epg.functions.ts`, and share pure timing helpers in `live-epg.ts`; this avoids large browser downloads and fabricated schedules.
